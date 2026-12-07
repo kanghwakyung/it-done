@@ -6,7 +6,9 @@ Claude Code(`/it-done`)와 Codex(`$it-done`)가 같은 파일을 읽고 써서, 
 
 **데모 화면:** https://kanghwakyung.github.io/it-done/
 
-<!-- 스크린샷: 데모 촬영 뒤 채움 -->
+| 시작: 터미널 카드와 대시보드 (3/5) | 검산 후 완료 표시: 바뀐 항목이 핑크로 강조 (4/5) |
+|---|---|
+| ![잇던 시작 화면: Claude Code의 작업 카드와 브라우저 대시보드](docs/img/shot1-start.png) | ![완료 표시 직후: 대시보드의 진행률 4/5와 핑크 강조](docs/img/shot3-done.png) |
 
 ## 설치
 
