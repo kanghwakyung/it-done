@@ -1,0 +1,5 @@
+model,reasoning,coding,math,knowledge,total
+model-A,82,75,68,90,315
+model-B,78,81,72,85,316
+model-C,80,70,79,83,321
+model-D,71,84,66,88,309

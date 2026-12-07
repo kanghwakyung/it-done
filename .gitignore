@@ -1,0 +1,12 @@
+# 잇던 스크립트가 잠깐 만드는 파일
+STATUS.md.lock
+STATUS.md.tmp
+__pycache__/
+
+# 잇던 대시보드 (스크립트가 STATUS.md 옆에 만드는 HTML)
+.itdone/
+
+# 데모 촬영 결과물 (캡처, 원본 녹화, 최종 산출물)
+demo/shots/
+demo/raw/
+demo/deliverables/

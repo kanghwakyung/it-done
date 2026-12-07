@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잇던 데모 - 모델 비교 실험</title>
+<style>
+  /* 네오 브루탈리즘: 형광 노랑 배경, 흰 카드, 굵은 검정 테두리, 흐림 없는 그림자 */
+  :root {
+    color-scheme: light;
+    --bg: #F9DF00; --card: #ffffff; --ink: #000000; --text: #000000; --sub: #2b2b2b; --muted: #4d4d4d;
+    --on-bg: #000000; --mint: #52D6C8; --pink: #FF2BD6; --track: #ffffff;
+    --soon: #FF9A3C; --late: #FF4D4D; --neutral: #ffffff;
+    --cc: #FF9A3C; --cx: #7FA8FF; --other: #d9d9d9; --code: #f1f1f1;
+    --line: 3px; --radius: 12px; --shadow: 5px 5px 0 var(--ink); --shadow-sm: 3px 3px 0 var(--ink);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #000000; --card: #262626; --ink: #ffffff; --text: #ffffff; --sub: #e6e6e6; --muted: #bdbdbd;
+      --on-bg: #ffffff; --track: #3a3a3a; --neutral: #3a3a3a; --other: #8c8c8c; --code: #383838;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Pretendard Variable", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.65; letter-spacing: -0.01em;
+    word-break: keep-all; overflow-wrap: break-word;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 28px 56px; }
+  p { margin: 0; }
+
+  /* 머리글 (노랑 배경 위: 검정 글씨) */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 26px; }
+  h1 { font-size: 26px; font-weight: 800; margin: 0; color: var(--on-bg); letter-spacing: -0.03em; }
+  h1 span { font-size: 18px; font-weight: 700; margin-left: 10px; }
+  .stamp { font-size: 12.5px; font-weight: 700; color: var(--text); background: var(--card); border: 2.5px solid var(--ink);
+           border-radius: var(--radius); padding: 3px 10px; box-shadow: var(--shadow-sm); font-variant-numeric: tabular-nums; }
+  .sec { font-size: 19px; font-weight: 800; color: var(--on-bg); margin: 40px 0 16px; display: flex; flex-wrap: wrap;
+         align-items: center; gap: 10px; letter-spacing: -0.02em; }
+  .sec small { font-size: 13px; font-weight: 700; color: var(--text); background: var(--card); border: 2.5px solid var(--ink);
+               border-radius: var(--radius); padding: 2px 10px; box-shadow: var(--shadow-sm); letter-spacing: 0; }
+
+  /* 지금 할 일: 민트 */
+  .now { background: var(--mint); color: #000; border: var(--line) solid var(--ink); border-radius: var(--radius);
+         padding: 24px 28px; box-shadow: var(--shadow); }
+  .now.calm { background: var(--card); color: var(--text); }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 800; background: #000; color: #fff;
+             border-radius: 8px; padding: 3px 10px; margin-bottom: 12px; }
+  .now-text { font-size: 32px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
+  .now-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; font-weight: 700; }
+  .now-task { font-weight: 800; }
+  .now .date { color: #000; }
+  .now.calm .date { color: var(--sub); }
+
+  /* 배지 */
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 800; line-height: 1; padding: 5px 10px;
+           border: 2.5px solid var(--ink); border-radius: var(--radius); background: var(--neutral); color: var(--text);
+           box-shadow: var(--shadow-sm); font-variant-numeric: tabular-nums; }
+  .badge.soon { background: var(--soon); color: #000; }
+  .badge.late { background: var(--late); color: #000; }
+  .now .badge { border-color: #000; box-shadow: 3px 3px 0 #000; }
+  .now .badge:not(.soon):not(.late) { background: #fff; color: #000; }
+  .date { font-size: 13px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+  /* 작업 카드 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 22px; }
+  .card { min-width: 0; background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--radius);
+          padding: 20px 22px 22px; box-shadow: var(--shadow); }
+  .card.complete { opacity: .6; box-shadow: none; transform: translate(3px, 3px); }
+  .card-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .card-title { min-width: 0; }
+  h3 { font-size: 19px; font-weight: 800; margin: 0 0 8px; line-height: 1.35; letter-spacing: -0.02em; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+  /* 진행률 링: 바깥·안쪽 검정 테두리 + 민트 */
+  .ring { position: relative; width: 70px; height: 70px; flex: none; border: var(--line) solid var(--ink);
+          border-radius: 50%; background: var(--track); box-shadow: var(--shadow-sm); }
+  .ring svg { width: 100%; height: 100%; display: block; }
+  .ring circle { fill: none; stroke-width: 8; }
+  .ring .track { stroke: var(--track); }
+  .ring .val { stroke: var(--mint); stroke-linecap: butt; }
+  .ring span { position: absolute; inset: 11px; display: flex; align-items: center; justify-content: center;
+               border: var(--line) solid var(--ink); border-radius: 50%; background: var(--card);
+               font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .ring small { font-size: 11px; font-weight: 700; color: var(--sub); }
+
+  .label { font-size: 12.5px; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
+  .last { padding: 12px 0 14px; border-top: 2.5px solid var(--ink); }
+  .last code { display: inline-block; margin-top: 8px; }
+  .next { padding-top: 12px; border-top: 2.5px solid var(--ink); }
+  code { font-family: Consolas, "D2Coding", ui-monospace, monospace; font-size: 12.5px; font-weight: 700; background: var(--code);
+         color: var(--text); border: 2px solid var(--ink); padding: 1px 7px; border-radius: 8px;
+         overflow-wrap: anywhere; word-break: break-all; }
+  ol { margin: 0; padding-left: 24px; }
+  .next li { padding: 3px 6px; margin-left: -6px; border-radius: 8px; font-weight: 500; }
+  .next li::marker { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .more { margin: 4px 0 0 24px; font-size: 13px; font-weight: 700; }
+  .alldone { display: inline-block; margin-top: 14px; font-weight: 800; background: var(--mint); color: #000;
+             border: 2.5px solid var(--ink); border-radius: var(--radius); padding: 3px 12px; box-shadow: var(--shadow-sm); }
+
+  /* 타임라인: 흰 패널 위 굵은 세로선 */
+  .timeline { list-style: none; margin: 0; padding: 22px 22px 10px; position: relative; background: var(--card);
+              border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .timeline::before { content: ""; position: absolute; left: 33px; top: 34px; bottom: 34px; width: 3px; background: var(--ink); }
+  .ev { position: relative; padding: 4px 10px 14px 38px; margin: 0 -8px 4px; border-radius: 10px; }
+  .ev::before { content: ""; position: absolute; left: 11px; top: 9px; width: 14px; height: 14px; border-radius: 50%;
+                background: var(--other); border: var(--line) solid var(--ink); }
+  .ev.cc::before { background: var(--cc); }
+  .ev.cx::before { background: var(--cx); }
+  .ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .time { font-size: 13px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .tag { font-size: 12px; font-weight: 800; line-height: 1; padding: 4px 10px; border: 2.5px solid var(--ink);
+         border-radius: 999px; color: #000; box-shadow: 2px 2px 0 var(--ink); }
+  .tag.cc { background: var(--cc); }
+  .tag.cx { background: var(--cx); }
+  .tag.other { background: var(--other); }
+  .ev-body { margin-top: 5px; }
+  .kind { font-size: 12.5px; font-weight: 800; color: var(--sub); margin-right: 8px; }
+  .ev-task { font-weight: 800; margin-right: 2px; }
+  .ev-task::after { content: ":"; }
+  .new { display: inline-block; font-size: 11.5px; font-weight: 800; line-height: 1; padding: 4px 8px; margin-right: 8px;
+         border: 2.5px solid var(--ink); border-radius: var(--radius); color: #000; background: var(--pink);
+         box-shadow: 2px 2px 0 var(--ink); vertical-align: 1px; }
+
+  /* 새로 고침 뒤 달라진 항목: 핑크로 3초 */
+  .changed { animation: flash 3s ease-out; }
+  @keyframes flash {
+    0%, 40% { background-color: rgba(255, 43, 214, .28); outline: 3px solid var(--pink); outline-offset: 2px; }
+    100% { background-color: rgba(255, 43, 214, 0); outline: 3px solid rgba(255, 43, 214, 0); outline-offset: 2px; }
+  }
+  .now.changed, .ring.changed { animation-name: flash-line; }
+  @keyframes flash-line {
+    0%, 40% { outline: 4px solid var(--pink); outline-offset: 4px; }
+    100% { outline: 4px solid rgba(255, 43, 214, 0); outline-offset: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .changed { animation-timing-function: steps(1, end); } }
+
+  @media (max-width: 560px) {
+    main { padding: 22px 16px 40px; }
+    .now { padding: 20px; }
+    .now-text { font-size: 26px; }
+  }
+
+  .demo-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+               background: var(--card); color: var(--text); border: var(--line) solid var(--ink); border-radius: var(--radius);
+               box-shadow: var(--shadow-sm); padding: 10px 16px; margin-bottom: 24px; font-weight: 700; }
+  .demo-note a { color: var(--text); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <p class="demo-note"><span>데모 화면입니다 · 설치는 README 참고</span><a href="https://github.com/kanghwakyung/it-done">github.com/kanghwakyung/it-done</a></p>
+  <header class="top">
+    <h1>잇던<span>모델 비교 실험</span></h1>
+  </header>
+
+  <section class="now" data-sig="now:실험 결과 정리:모델별 점수 검산">
+    <p class="eyebrow">지금 할 일</p>
+    <p class="now-text">모델별 점수 검산</p>
+    <p class="now-meta"><span class="now-task">실험 결과 정리</span><span class="badge soon">D-3</span><span class="date">12/10</span><span class="date">3/5 완료</span></p>
+  </section>
+  <h2 class="sec">작업</h2>
+  <section class="grid">
+    <article class="card">
+      <div class="card-head">
+        <div class="ring" data-sig="prog:실험 결과 정리:3/5" role="img" aria-label="3/5 완료"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="20"/><circle class="val" cx="24" cy="24" r="20" stroke-dasharray="75.40 125.66" transform="rotate(-90 24 24)"/></svg><span>3<small>/5</small></span></div>
+        <div class="card-title"><h3>실험 결과 정리</h3><div class="meta"><span class="badge soon">D-3</span><span class="date">12/10</span></div></div>
+      </div>
+      <div class="last" data-sig="last:실험 결과 정리:결과 파일 취합본 만들기"><p class="label">마지막 완료</p><p>결과 파일 취합본 만들기<span class="muted"> 12-03</span></p><code>results/merged.csv</code></div>
+      <div class="next"><p class="label">다음 할 일</p><ol><li data-sig="todo:실험 결과 정리:모델별 점수 검산">모델별 점수 검산</li><li data-sig="todo:실험 결과 정리:비교표 갱신">비교표 갱신</li></ol></div>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <div class="ring" data-sig="prog:논문 3장 초안:1/4" role="img" aria-label="1/4 완료"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="20"/><circle class="val" cx="24" cy="24" r="20" stroke-dasharray="31.41 125.66" transform="rotate(-90 24 24)"/></svg><span>1<small>/4</small></span></div>
+        <div class="card-title"><h3>논문 3장 초안</h3><div class="meta"><span class="badge ">D-13</span><span class="date">12/20</span></div></div>
+      </div>
+      <div class="last" data-sig="last:논문 3장 초안:3장 개요 작성"><p class="label">마지막 완료</p><p>3장 개요 작성<span class="muted"> 11-28</span></p><code>paper/ch3-outline.md</code></div>
+      <div class="next"><p class="label">다음 할 일</p><ol><li data-sig="todo:논문 3장 초안:관련 연구 단락 보강">관련 연구 단락 보강</li><li data-sig="todo:논문 3장 초안:실험 설정 표 작성">실험 설정 표 작성</li><li data-sig="todo:논문 3장 초안:그림 2 캡션 작성">그림 2 캡션 작성</li></ol></div>
+    </article>
+  </section>
+  <h2 class="sec">타임라인 <small>메모함 1개 · 새 메모 1개</small></h2>
+  <ol class="timeline"><li class="ev cx" data-sig="memo:지도교수 미팅 전에 질문 3개 정리:12-03 22:05:None"><div class="ev-head"><span class="time">12-03 22:05</span><span class="tag cx">codex</span></div><p class="ev-body"><span class="kind">메모 1</span><span class="new">새</span>지도교수 미팅 전에 질문 3개 정리</p></li><li class="ev cc" data-sig="log:- 12-03 21:30 [claude-code] 실험 결과 정리: 결과 파일 취합본 만들기 완료 (results/merged.csv)"><div class="ev-head"><span class="time">12-03 21:30</span><span class="tag cc">claude-code</span></div><p class="ev-body"><span class="kind">기록</span><span class="ev-task">실험 결과 정리</span> 결과 파일 취합본 만들기 완료 (results/merged.csv)</p></li><li class="ev cx" data-sig="log:- 12-02 11:15 [codex] 실험 결과 정리: 모델별 결과 파일 수집 완료"><div class="ev-head"><span class="time">12-02 11:15</span><span class="tag cx">codex</span></div><p class="ev-body"><span class="kind">기록</span><span class="ev-task">실험 결과 정리</span> 모델별 결과 파일 수집 완료</p></li><li class="ev cc" data-sig="log:- 12-01 16:40 [claude-code] 실험 결과 정리: 실험 로그 정리 완료"><div class="ev-head"><span class="time">12-01 16:40</span><span class="tag cc">claude-code</span></div><p class="ev-body"><span class="kind">기록</span><span class="ev-task">실험 결과 정리</span> 실험 로그 정리 완료</p></li></ol>
+</main>
+</body>
+</html>
